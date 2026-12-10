@@ -34,6 +34,7 @@ var css="html.acp-on .acp-hide{display:none!important}html.acp-on #ak-wrap,html.
 "#acp.open .acp-panel{display:flex}#acp .acp-mhead{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #EEF2EE}"+
 "#acp .acp-mhead b{font-size:16px;color:#244B48}#acp .acp-mhead button{all:unset;cursor:pointer;font-size:28px;line-height:1;padding:0 4px;color:#244B48}"+
 "#acp .acp-list{max-height:none;flex:1}#acp .acp-g{grid-template-columns:repeat(5,1fr)}}"+
+"#acp .acp-foot{display:none}@media(max-width:767px){#acp .acp-foot{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid #DCE3DC;background:#fff}#acp .acp-foot img{width:44px;height:44px;border-radius:6px;object-fit:cover;background:#EEF2EE}#acp .acp-foot .ft{flex:1;font-size:13px;line-height:1.3}#acp .acp-foot .ft b{display:block}#acp .acp-foot button{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:9px 12px;border-radius:8px}#acp .acp-foot .zm{border:1px solid #244B48;color:#244B48}#acp .acp-foot .dn{background:#244B48;color:#fff}}"+
 "@media(min-width:768px){#acp .acp-chg{display:none}}"+
 "#acp-lb{position:fixed;inset:0;z-index:2147483000;background:rgba(10,15,14,.92);display:none;flex-direction:column;align-items:center;justify-content:center;padding:12px}"+
 "#acp-lb.on{display:flex}#acp-lb .vw{max-width:96vw;max-height:74vh;overflow:hidden;border-radius:8px;background:#222;cursor:zoom-in}"+
@@ -68,7 +69,7 @@ function renderSel(){if(!root)return;var s=root.querySelector(".acp-sel");var f=
  var sw=s.querySelector(".sw");if(id){sw.src=img(id,360);sw.style.visibility="visible"}else if(f&&D[f.k][0]){sw.src=img(D[f.k][0][1],180);sw.style.visibility="visible"}else sw.style.visibility="hidden";
  s.querySelector("b").textContent=f?(f.n+(cur.c?" · "+cur.k+"-"+cur.c:"")):"Kumaş ve renk seçin";
  s.querySelector("small").textContent=f?(cur.c?"Seçili renk":"Bu kumaştan bir renk seçin"):"36 kumaş, 588 renk";
- s.querySelector(".pr").textContent=f&&f.p?f.p:""}
+ s.querySelector(".pr").textContent=f&&f.p?f.p:"";var ft=root.querySelector(".acp-foot");if(ft){var fi=ft.querySelector("img");if(id){fi.src=img(id,180);fi.style.visibility="visible"}else fi.style.visibility="hidden";ft.querySelector("b").textContent=cur.c?cur.k+"-"+cur.c:"Renk seçilmedi";ft.querySelector("span").textContent=f?(f.n+(f.p?" · "+f.p:"")):"";ft.querySelector(".zm").style.display=cur.c?"":"none"}}
 function markGrid(){if(!root)return;var b=root.querySelectorAll(".acp-g button");for(var i=0;i<b.length;i++){b[i].classList.toggle("on",b[i].getAttribute("data-k")===cur.k&&b[i].getAttribute("data-c")===cur.c)}}
 function renderList(){var L=root.querySelector(".acp-list");var h="";
  for(var i=0;i<F.length;i++){var f=F[i];if(filt&&f.t.indexOf(filt)<0)continue;var a=D[f.k];
@@ -100,11 +101,12 @@ function mount(){var fb=fabricBox();if(!fb)return;F=parseOpts(fb.sel).map(functi
  buildGlobal();document.documentElement.classList.add("acp-on");fb.box.classList.add("acp-hide");
  root=document.createElement("div");root.id="acp";
  root.innerHTML='<div class="acp-h">Kumaş ve renk seçimi</div><div class="acp-sel"><img class="sw" alt="" style="visibility:hidden"><div class="tx"><b></b><small></small><div class="pr"></div></div><button type="button" class="acp-chg">Kumaş seç</button></div>'+
- '<div class="acp-panel"><div class="acp-mhead"><b>Kumaş ve renk seçimi</b><button type="button" class="acp-close" aria-label="Kapat">×</button></div><div class="acp-bar"><div class="acp-chips"></div></div><div class="acp-list"></div></div>';
+ '<div class="acp-panel"><div class="acp-mhead"><b>Kumaş ve renk seçimi</b><button type="button" class="acp-close" aria-label="Kapat">×</button></div><div class="acp-bar"><div class="acp-chips"></div></div><div class="acp-list"></div><div class="acp-foot"><img alt=""><div class="ft"><b></b><span></span></div><button type="button" class="zm">Büyüt</button><button type="button" class="dn">Tamam</button></div></div>';
  fb.box.parentNode.insertBefore(root,fb.box.nextSibling);
  root.addEventListener("click",function(e){var t=e.target;
   if(t.closest(".acp-chg")){root.classList.add("open");document.documentElement.style.overflow="hidden";return}
-  if(t.closest(".acp-close")){root.classList.remove("open");document.documentElement.style.overflow="";return}
+  if(t.closest(".acp-foot .zm")){if(cur.c)openLb(cur.k,cur.c);return}
+  if(t.closest(".acp-close")||t.closest(".acp-foot .dn")){root.classList.remove("open");document.documentElement.style.overflow="";return}
   if(t.closest(".acp-sel .sw")){if(cur.k)openLb(cur.k,cur.c);return}
   var ch=t.closest(".acp-chips button");if(ch){filt=ch.getAttribute("data-t");renderChips();renderList();return}
   var d=t.closest("button.d");if(d){openDt(d.getAttribute("data-d"));return}
